@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C6E8C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Boss Jojo">
+<link rel="apple-touch-icon" href="jour.jpg">
+<title>La Boss Jojo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* Direction : vraie photo de plage de la Désirade en plein écran, neige qui tombe, calendrier en verre dépoli sur un seul écran, panneau en bois planté dans le sable. */
+:root {
+  --sable: #FBF4E6;
+  --ink: #0B2E3C;
+  --corail: #D2354D;
+  --corail-clair: #FF8A9A;
+  --or: #F2C46D;
+  --turq: #0E8F9A;
+  --display: 'Gloock', Georgia, 'Times New Roman', serif;
+  --body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { background: #1C6E8C; color: var(--sable); font-family: var(--body); -webkit-font-smoothing: antialiased; }
+
+.photo { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; z-index: 0; }
+.shade { position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6,30,44,0.62) 0%, rgba(6,30,44,0.15) 32%, rgba(6,30,44,0) 55%, rgba(6,30,44,0.18) 100%); }
+#snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+
+.app {
+  position: relative; z-index: 2; height: 100%;
+  max-width: 480px; margin: 0 auto;
+  padding: calc(18px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 14px;
+}
+header { display: flex; flex-direction: column; gap: 4px; text-shadow: 0 2px 12px rgba(0,0,0,0.45); }
+.kicker { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--or); }
+h1 { margin: 0; font-family: var(--display); font-weight: 400; color: #fff; display: flex; flex-direction: column; gap: 2px; }
+.h1a { font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--or); }
+.h1b { font-size: clamp(40px, 13vw, 56px); line-height: 1; }
+.sub { margin: 2px 0 0; font-size: 14px; color: #fff; }
+.themes { margin: 4px 0 0; font-size: 20px; letter-spacing: 4px; text-shadow: none; }
+.tile .emo { position: absolute; left: 2px; top: 1px; z-index: 3; font-size: 13px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35)); }
+.count {
+  margin: 6px 0 0; display: inline-flex; align-self: flex-start; align-items: center; gap: 8px;
+  padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; text-shadow: none;
+  background: rgba(6,30,44,0.5); border: 1px solid rgba(255,255,255,0.28);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.count i { width: 7px; height: 7px; border-radius: 50%; background: var(--corail-clair); box-shadow: 0 0 0 3px rgba(255,138,154,0.3); }
+
+/* Calendrier */
+.panel {
+  padding: 12px; border-radius: 24px;
+  background: rgba(8,40,56,0.42); border: 1px solid rgba(255,255,255,0.3);
+  backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+}
+.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+.tile {
+  --rb: #F2C46D; --rb2: #B8944F;
+  position: relative; overflow: hidden; aspect-ratio: 1 / 1.12; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.28); padding: 0; color: var(--sable); cursor: pointer;
+  font-family: var(--body); -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px rgba(0,0,0,0.25);
+  transition: transform 0.18s ease;
+}
+.tile:active { transform: scale(0.94); }
+.tile:focus-visible, .btn:focus-visible, .close:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+.tile::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 9px; transform: translateX(-50%); z-index: 1;
+  background: linear-gradient(90deg, var(--rb2), var(--rb) 35%, var(--rb) 65%, var(--rb2));
+}
+.tile::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 40%; height: 9px; z-index: 1;
+  background: linear-gradient(180deg, var(--rb2), var(--rb) 35%, var(--rb) 65%, var(--rb2));
+}
+.tile .num {
+  position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 3;
+  width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--sable); color: var(--ink); border: 2px solid var(--rb);
+  font-family: var(--display); font-size: 14px; line-height: 1; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+}
+.tile .lock { position: absolute; right: 3px; bottom: 3px; z-index: 3; }
+.tile.t0 { background: linear-gradient(155deg, #0B8E98, #2EC0B8); }
+.tile.t1 { background: linear-gradient(155deg, #0C3A5A, #1C6FA6); }
+.tile.t2 { background: linear-gradient(155deg, #EFE3CB, #FBF4E6); --rb: #E8546A; --rb2: #B52C45; }
+.tile.t2 .num { background: var(--ink); color: var(--sable); }
+.tile.t2 .lock { stroke: #0B2E3C; }
+.tile.past { background: linear-gradient(155deg, #FBF4E6, #E8D8B8); --rb: #14A5AE; --rb2: #0B7A84; }
+.tile.past .num { background: #0B7A84; color: #fff; border-color: #fff; }
+.tile.today { background: linear-gradient(155deg, #FF6B82, #D2354D); border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.6), 0 8px 22px rgba(210,53,77,0.55); }
+.tile.shake { animation: shake 0.4s; }
+@keyframes shake { 0%,100% { translate: 0 0; } 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
+
+/* Panneau de plage en bois */
+.sign { margin-top: auto; align-self: flex-end; position: relative; width: 196px; height: 168px; margin-right: 6px; flex-shrink: 0;
+  filter: drop-shadow(0 10px 12px rgba(0,0,0,0.35)); }
+.post { position: absolute; left: 50%; top: 6px; bottom: 0; width: 13px; transform: translateX(-50%);
+  border-radius: 3px 3px 0 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.12) 0 1px, transparent 1px 4px),
+    linear-gradient(90deg, #5E3B1F, #8B5E34 40%, #7A4F2A 70%, #4E3018); }
+.post::after { content: ""; position: absolute; left: -10px; right: -10px; bottom: -4px; height: 10px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(60,40,20,0.45), transparent); }
+.plank {
+  position: absolute; height: 36px; display: flex; align-items: center; justify-content: center;
+  font-family: var(--body); font-weight: 700; font-size: 13px; letter-spacing: 0.1em; color: #FFFDF7;
+  text-shadow: 0 1px 0 rgba(0,0,0,0.35);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), inset 0 -2px 0 rgba(0,0,0,0.2);
+}
+.plank::before { content: ""; position: absolute; inset: 0; pointer-events: none; clip-path: inherit;
+  background:
+    repeating-linear-gradient(178deg, rgba(255,255,255,0.08) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(181deg, rgba(0,0,0,0.1) 0 1px, transparent 1px 7px),
+    radial-gradient(ellipse 14px 4px at 30% 40%, rgba(0,0,0,0.18), transparent),
+    radial-gradient(ellipse 10px 3px at 75% 70%, rgba(0,0,0,0.14), transparent); }
+.plank span { position: relative; }
+.plank .nail { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #CFC6B4; box-shadow: inset -1px -1px 0 rgba(0,0,0,0.4); }
+.p1 { left: 4px; top: 22px; width: 116px; transform: rotate(-4deg);
+  clip-path: polygon(16px 0, 100% 0, 100% 100%, 16px 100%, 0 50%);
+  background: linear-gradient(180deg, #1A9AA3, #0C7480); padding-left: 10px; }
+.p1 .nail { right: 9px; top: 16px; }
+.p2 { right: 0; top: 68px; width: 124px; transform: rotate(3deg);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
+  background: linear-gradient(180deg, #DA4A5E, #B02B41); padding-right: 12px; }
+.p2 .nail { left: 9px; top: 16px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 30;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 16px; font-size: 14px; text-align: center;
+  background: var(--sable); color: var(--ink); transition: opacity 0.2s, transform 0.2s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Cadeau ouvert : tient sur un écran */
+.overlay { position: fixed; inset: 0; z-index: 20; display: none; background: rgba(6,30,44,0.7);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.overlay.open { display: block; }
+.sheet {
+  max-width: 480px; height: 100%; margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 12px;
+}
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.bar h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; }
+.bar .date { display: block; margin-bottom: 4px; font-family: var(--body); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--or); }
+.close { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12);
+  color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.art { flex: 1 1 auto; min-height: 0; border-radius: 24px; overflow: hidden; background: #0E8F9A; box-shadow: 0 18px 40px rgba(0,0,0,0.4); }
+.art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.card { flex-shrink: 0; padding: 16px 18px; border-radius: 20px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24); display: flex; flex-direction: column; gap: 6px; }
+.card .from { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--or); }
+.card .msg { margin: 0; font-size: 17px; line-height: 1.45; white-space: pre-line; max-height: 30vh; overflow-y: auto; }
+.card .msg.empty { color: #CBE3E4; font-style: italic; }
+.card .sign-name { margin: 0; font-family: var(--display); font-size: 19px; color: var(--corail-clair); }
+.card .sign-name:empty { display: none; }
+.nav { flex-shrink: 0; display: flex; gap: 10px; }
+.btn { flex: 1; min-height: 50px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.08);
+  color: #fff; font-family: var(--body); font-size: 15px; font-weight: 600; cursor: pointer; }
+.btn.primary { background: var(--corail); border-color: var(--corail); }
+.btn[hidden] { display: none; }
+
+@media (max-height: 720px) {
+  .h1b { font-size: 38px; }
+  .themes { font-size: 17px; }
+  .sign { width: 160px; height: 124px; }
+  .p1 { width: 100px; top: 14px; font-size: 11px; height: 30px; }
+  .p2 { width: 106px; top: 52px; font-size: 11px; height: 30px; }
+  .p1 .nail, .p2 .nail { top: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile, .toast { transition: none; }
+  .tile.shake { animation: none; }
+}
+</style>
+</head>
+<body>
+<img class="photo" src="plage.jpg" alt="">
+<div class="shade" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="app">
+  <header>
+    <h1><span class="h1a">Le calendrier de l'Avent de</span><span class="h1b">Boss Jojo</span></h1>
+    <p class="sub">Pour Joséphine, de la Désirade à Coco Plage, avec Holly.</p>
+    <p class="themes" aria-hidden="true">🍣 🍫 🐩 🌴 🇬🇵 ✈️ 🇹🇷</p>
+    <p class="count"><i></i><span id="countText"></span></p>
+  </header>
+
+  <section class="panel" aria-label="Les 24 cadeaux">
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <div class="sign" role="img" aria-label="Panneau de plage : Désirade d'un côté, Coco Plage de l'autre">
+    <div class="post"></div>
+    <div class="plank p1"><span>DÉSIRADE</span><i class="nail"></i></div>
+    <div class="plank p2"><span>COCO PLAGE</span><i class="nail"></i></div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="sheet">
+    <div class="bar">
+      <h2 id="dTitle"><span class="date" id="dDate"></span><span id="dDay"></span></h2>
+      <button type="button" class="close" id="dClose" aria-label="Fermer le cadeau">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div class="art"><img id="dImg" src="jour.jpg" alt=""></div>
+    <div class="card">
+      <p class="from" id="dFrom"></p>
+      <p class="msg" id="dMsg"></p>
+      <p class="sign-name" id="dSign"></p>
+    </div>
+    <div class="nav">
+      <button type="button" class="btn" id="dPrev">Jour précédent</button>
+      <button type="button" class="btn primary" id="dNext">Jour suivant</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+   CONTENU : une entrée par jour (1 à 24).
+   img  : photo du jour (vide = photo de plage par défaut)
+   from : prénom de la personne qui écrit
+   msg  : le petit mot
+------------------------------------------------------------------- */
+var DAYS = {
+  // 1: { img: "", from: "Maman", msg: "Ton message ici" },
+};
+var YEAR = 2026;
+var DEC = 11;
+var DEFAULT_IMG = 'jour.jpg';
+
+var LOCK = '<svg class="lock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FBF4E6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>';
+var EMO = ['🍣', '🍫', '🐩', '🌴', '✈️', '🇹🇷', '🇬🇵', '🍓'];
+var $ = function (id) { return document.getElementById(id); };
+var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* Aperçu : ajouter #jour-4 à l'adresse pour simuler le 4 décembre */
+function previewDay() {
+  var m = /^#jour-(\d{1,2})$/.exec(location.hash || '');
+  if (!m) return null;
+  var n = parseInt(m[1], 10);
+  return n >= 1 && n <= 24 ? n : null;
+}
+function isOpen(n) {
+  var t = previewDay();
+  if (t !== null) return n <= t;
+  var now = new Date();
+  if (now.getFullYear() !== YEAR) return now.getFullYear() > YEAR;
+  return now >= new Date(YEAR, DEC, n);
+}
+function todayNumber() {
+  var t = previewDay();
+  if (t !== null) return t;
+  var now = new Date();
+  return (now.getFullYear() === YEAR && now.getMonth() === DEC && now.getDate() <= 24) ? now.getDate() : 0;
+}
+function renderCount() {
+  var t = previewDay(), now = new Date(), txt;
+  if (t !== null) txt = 'Mode démo · on fait comme si on était le ' + t + ' décembre';
+  else if (now < new Date(YEAR, DEC, 1)) {
+    var d = Math.ceil((new Date(YEAR, DEC, 1) - now) / 86400000);
+    txt = d <= 1 ? 'Premier cadeau demain' : 'Premier cadeau dans ' + d + ' jours';
+  } else if (todayNumber() > 0) {
+    var left = 25 - todayNumber();
+    txt = left === 1 ? 'Demain, c\'est Noël' : 'Encore ' + left + ' jours avant Noël';
+  } else txt = 'Joyeux Noël, Joséphine';
+  $('countText').textContent = txt;
+}
+function renderGrid() {
+  var today = todayNumber(), html = '';
+  for (var n = 1; n <= 24; n++) {
+    var open = isOpen(n), cls, label;
+    if (!open) { cls = 'locked t' + (n % 3); label = 'Jour ' + n + ', pas encore ouvert'; }
+    else if (n === today) { cls = 'today'; label = 'Jour ' + n + ', à ouvrir aujourd\'hui'; }
+    else { cls = 'past'; label = 'Jour ' + n + ', ouvrir le cadeau'; }
+    html += '<button type="button" class="tile ' + cls + '" data-n="' + n + '" aria-label="' + label + '">' +
+      '<span class="emo" aria-hidden="true">' + EMO[n % EMO.length] + '</span>' +
+      (open ? '' : LOCK) + '<span class="num">' + n + '</span></button>';
+  }
+  $('grid').innerHTML = html;
+}
+
+var toastTimer;
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+}
+
+var current = 0, lastFocus = null;
+function fill(n) {
+  var c = DAYS[n] || {};
+  if (!c.msg && previewDay() !== null) {
+    c = { img: c.img, from: 'Maxime', msg: 'Exemple de petit mot pour le jour ' + n + ' : ici, un message d\'un de tes proches, rien que pour toi. Joyeux Noël, Boss Jojo !' };
+  }
+  current = n;
+  $('dDate').textContent = n + ' décembre';
+  $('dDay').textContent = 'Jour ' + n;
+  $('dImg').src = c.img || DEFAULT_IMG;
+  $('dImg').alt = c.img ? 'Photo du jour ' + n : 'Plage de la Désirade';
+  var msg = $('dMsg');
+  if (c.msg) {
+    msg.textContent = c.msg; msg.classList.remove('empty');
+    $('dFrom').textContent = 'Un mot de ' + (c.from || 'ton entourage');
+    $('dSign').textContent = c.from || '';
+  } else {
+    msg.textContent = 'Le mot du jour ' + n + ' arrive bientôt.'; msg.classList.add('empty');
+    $('dFrom').textContent = 'Un mot de [prénom]';
+    $('dSign').textContent = '';
+  }
+  $('dPrev').hidden = n <= 1;
+  $('dNext').hidden = !(n < 24 && isOpen(n + 1));
+}
+function openDay(n) { lastFocus = document.activeElement; fill(n); $('overlay').classList.add('open'); $('dClose').focus(); }
+function closeDay() { $('overlay').classList.remove('open'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+
+$('grid').addEventListener('click', function (e) {
+  var b = e.target.closest('.tile'); if (!b) return;
+  var n = parseInt(b.getAttribute('data-n'), 10);
+  if (isOpen(n)) { openDay(n); return; }
+  b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  toast('Patience, ce cadeau s\'ouvre le ' + n + ' décembre.');
+});
+$('dClose').addEventListener('click', closeDay);
+$('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) closeDay(); });
+$('dPrev').addEventListener('click', function () { fill(current - 1); });
+$('dNext').addEventListener('click', function () { fill(current + 1); });
+document.addEventListener('keydown', function (e) {
+  if (!$('overlay').classList.contains('open')) return;
+  if (e.key === 'Escape') { closeDay(); return; }
+  if (e.key === 'Tab') {
+    var f = Array.prototype.filter.call($('sheet').querySelectorAll('button'), function (x) { return !x.hidden; });
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+});
+document.addEventListener('touchmove', function (e) {
+  if (!e.target.closest('.msg')) e.preventDefault();
+}, { passive: false });
+
+function refresh() { renderCount(); renderGrid(); }
+window.addEventListener('hashchange', refresh);
+setInterval(refresh, 60000);
+refresh();
+
+/* ------------------------------ Neige ------------------------------ */
+(function () {
+  var c = $('snow'), ctx = c.getContext('2d');
+  var W, H, dpr, flakes = [];
+  function make(top) {
+    var z = Math.random();               // profondeur : 0 loin, 1 proche
+    var r = 0.6 + z * z * 3.4;
+    return { x: Math.random() * W, y: top ? -10 : Math.random() * H, r: r, z: z,
+      v: 14 + z * 46, a: 6 + Math.random() * 22, s: 0.4 + Math.random() * 0.8, p: Math.random() * 6.28,
+      o: 0.45 + z * 0.5, blur: z > 0.85 };
+  }
+  function size() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    c.width = W * dpr; c.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var n = Math.round(Math.min(220, Math.max(90, W * H / 5000)));
+    while (flakes.length < n) flakes.push(make(false));
+    flakes.length = n;
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      var x = f.x + Math.sin(t * 0.0005 * f.s + f.p) * f.a;
+      var g = ctx.createRadialGradient(x, f.y, 0, x, f.y, f.blur ? f.r * 1.8 : f.r);
+      g.addColorStop(0, 'rgba(255,255,255,' + f.o + ')');
+      g.addColorStop(f.blur ? 0.35 : 0.6, 'rgba(255,255,255,' + (f.o * 0.8) + ')');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, f.y, f.blur ? f.r * 1.8 : f.r, 0, 6.2832); ctx.fill();
+    }
+  }
+  var last = 0;
+  function frame(t) {
+    var dt = Math.min((t - last) / 1000, 0.05); last = t;
+    for (var i = 0; i < flakes.length; i++) {
+      var f = flakes[i];
+      f.y += f.v * dt; f.x += 6 * f.z * dt;
+      if (f.y > H + 10) flakes[i] = make(true);
+    }
+    draw(t);
+    requestAnimationFrame(frame);
+  }
+  size();
+  window.addEventListener('resize', function () { size(); if (reduceMotion) draw(0); });
+  if (reduceMotion) draw(0); else requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
