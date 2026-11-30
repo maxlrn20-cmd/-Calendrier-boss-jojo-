@@ -99,6 +99,26 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; color: #fff; disp
 .tile.past .num { background: #0B7A84; color: #fff; border-color: #fff; }
 .tile.today { background: linear-gradient(155deg, #FF6B82, #D2354D); border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.6), 0 8px 22px rgba(210,53,77,0.55); }
 .tile.shake { animation: shake 0.4s; }
+.tile25 {
+  --rb: #F2C46D; --rb2: #B8944F;
+  position: relative; overflow: hidden; margin-top: 7px; width: 100%; height: 46px;
+  border-radius: 12px; border: 1px solid rgba(255,255,255,0.28); padding: 0;
+  color: var(--sable); cursor: pointer; font-family: var(--body);
+  -webkit-tap-highlight-color: transparent;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  background: linear-gradient(120deg, #B52C45, #E8546A 45%, #F2C46D);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px rgba(0,0,0,0.25);
+  transition: transform 0.18s ease;
+}
+.tile25:active { transform: scale(0.97); }
+.tile25:focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+.tile25 .lab { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.tile25 .num { position: static; width: 24px; height: 24px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--ink); color: var(--sable); font-size: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.5); }
+.tile25 .lock { position: static; }
+.tile25.past { background: linear-gradient(120deg, #0B7A84, #14A5AE 60%, #F2C46D); }
+.tile25.today { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.6), 0 8px 22px rgba(210,53,77,0.55); }
+.tile25.shake { animation: shake 0.4s; }
 @keyframes shake { 0%,100% { translate: 0 0; } 25% { translate: -3px 0; } 75% { translate: 3px 0; } }
 
 /* Panneau de plage en bois */
@@ -157,11 +177,22 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; color: #fff; disp
 .close { width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12);
   color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
 .art { flex: 1 1 auto; min-height: 0; border-radius: 24px; overflow: hidden; background: #0E8F9A; box-shadow: 0 18px 40px rgba(0,0,0,0.4); }
+.art { position: relative; }
 .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.track { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.track::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; height: 100%; scroll-snap-align: center; }
+.dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.45);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.5); transition: background 0.2s, transform 0.2s; }
+.dots i.on { background: #fff; transform: scale(1.25); }
+.dots[hidden] { display: none; }
 .card { flex-shrink: 0; padding: 16px 18px; border-radius: 20px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24); display: flex; flex-direction: column; gap: 6px; }
 .card .from { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--or); }
-.card .msg { margin: 0; font-size: 17px; line-height: 1.45; white-space: pre-line; max-height: 30vh; overflow-y: auto; }
+.card .msg { margin: 0; font-size: 17px; line-height: 1.45; white-space: pre-line; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .card .msg.empty { color: #CBE3E4; font-style: italic; }
+.sheet.longmsg .art { flex: 0 0 auto; height: 22vh; }
 .card .sign-name { margin: 0; font-family: var(--display); font-size: 19px; color: var(--corail-clair); }
 .card .sign-name:empty { display: none; }
 .nav { flex-shrink: 0; display: flex; gap: 10px; }
@@ -197,8 +228,9 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; color: #fff; disp
     <p class="count"><i></i><span id="countText"></span></p>
   </header>
 
-  <section class="panel" aria-label="Les 24 cadeaux">
+  <section class="panel" aria-label="Les 25 cadeaux">
     <div class="grid" id="grid"></div>
+    <button type="button" class="tile25" id="tile25" data-n="25"></button>
   </section>
 
   <div class="sign" role="img" aria-label="Panneau de plage : Désirade d'un côté, Coco Plage de l'autre">
@@ -218,7 +250,7 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; color: #fff; disp
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
       </button>
     </div>
-    <div class="art"><img id="dImg" src="jour.jpg" alt=""></div>
+    <div class="art"><div class="track" id="dTrack"></div><div class="dots" id="dDots" aria-hidden="true"></div></div>
     <div class="card">
       <p class="from" id="dFrom"></p>
       <p class="msg" id="dMsg"></p>
@@ -239,7 +271,51 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; color: #fff; disp
    msg  : le petit mot
 ------------------------------------------------------------------- */
 var DAYS = {
-  // 1: { img: "", from: "Maman", msg: "Ton message ici" },
+  1: {
+    imgs: ["jour01a.jpg", "jour01b.jpg"],
+    from: "Sisi",
+    msg: "coucouuu Jojo\n\nsurprise, aujourd\u2019hui c\u2019est moi qui m\u2019occupe de ta petite case du calendrier de l\u2019avent !\nj\u2019esp\u00e8re que je pourrai apporter un petit sourire \u00e0 ta journ\u00e9e.\nje te souhaite plein de belles choses et une bonne journ\u00e9e.\n\ntu me manques bisouss \ud83d\udc8b\n\n(et je t\u2019offre ce dessert virtuel \ud83c\udf6b)"
+  },
+  2: {
+    imgs: ["jour02.jpg", "jour02b.jpg"],
+    from: "Loann",
+    msg: "Coucou ma jos\u00e9paisse, c\u2019est le meilleur le plus beau etc. Je te souhaite des joyeuses f\u00eates \u00e0 tr\u00e8s bient\u00f4t bisous \ud83d\udc8b"
+  },
+  3: {
+    img: "jour03.jpg",
+    from: "Mehdi",
+    msg: "Hello hello, comment va la vie ? Bon je vais pas faire trop long, histoire que \u00e7a rentre dans la case. Mais JOYEUX NO\u00cbL, profite bien, c\u2019est pas tous les ans qu\u2019on passe No\u00ebl en Turquie !!"
+  },
+  4: {
+    imgs: ["jour04.jpg", "jour04b.jpg", "jour04c.jpg"],
+    from: "\u00c9line",
+    msg: "Joyeux No\u00ebl mbb d\u2019amour, je pense fort fort \u00e0 toi, j\u2019ai trop h\u00e2te de pouvoir te revoir mais bon en attendant profite bien des f\u00eates ! Gros bisous ma jo, je t\u2019aime fort \u2764\ufe0f"
+  },
+  5: {
+    img: "jour05.jpg",
+    from: "B\u00e9r\u00e9nice",
+    msg: "Surprise !!! Aujourd\u2019hui c\u2019est moiii \ud83e\udd29\nOn se rapproche de plus en plus de No\u00ebl et de votre anniversaire, alors j\u2019esp\u00e8re que tu as \u00e9t\u00e9 sage cette ann\u00e9e sinon pas de cadeaux !!!\nPasse une super journ\u00e9e pleine de bonne humeur !!\nGROS GROS GROS BISOUSSSSSSSS \u00c0 BIENT\u00d4T !!!!"
+  },
+  6: {
+    img: "jour06.jpg",
+    from: "Amelia",
+    msg: "Joyeux No\u00ebl \u00e0 ma petite Jos\u00e9phine ! M\u00eame si on est loin tu es toujours dans mes pens\u00e9es, en les illuminant \u00e0 chaque fois que je repense aux moments pass\u00e9s \u00e0 l\u2019internat.\n\nFeliz Navidad mi coraz\u00f3n !!"
+  },
+  15: {
+    img: "jour15.jpg",
+    from: "Naomi",
+    msg: "Bientôt Noël mon bb d’amour que j’aime 🥰 (et notre anniversaire au passage 🥹). J’espère que tu as été sage cette année (pas sûr de ça mais bon), et que le papa Noël va bien te gâter 🥰 gros mon sucre d’orge préféré, je t’aime d’amour ❤️🎄"
+  },
+  24: {
+    img: "jour24.jpg",
+    from: "Gabriel",
+    msg: "Enfin 18 ans, bienvenue chez les grands !!\nJ\u2019esp\u00e8re que tu vivras longtemps ;)\nPlein de bonheur, de rires et de souvenirs \u00e0 venir.\nNe change surtout pas, reste comme tu es, gros bisous \ud83c\udf84"
+  },
+  25: {
+    img: "jour25.jpg",
+    from: "Maxime",
+    msg: "Madame la dictatrice,\n\nC\u2019est en ce jour du 25 d\u00e9cembre que je souhaite vous tenir ces quelques mots.\n\nLe 9 ao\u00fbt dernier, sur la bien connue plage paradisiaque de Coco Beach, votre regard a crois\u00e9 le mien. Sans le savoir, j\u2019allais me retrouver, un mois plus tard, dans un r\u00e9gime conjugal matriarcal. Votre caract\u00e8re m\u2019oblige, h\u00e9las, \u00e0 penser que vous avez toujours raison\u2026\n\nPuis nous voil\u00e0 partis \u00e0 Budapest, en compagnie de mon cher comp\u00e8re C\u00f4me.\n\nLors de ce voyage et, de fa\u00e7on inexplicable, je ne sus comment vivre sans penser \u00e0 vous, ainsi qu\u2019\u00e0 vos magnifiques yeux.\n\n\u00c0 la rentr\u00e9e, le 9 septembre, nous voil\u00e0 officiellement en couple. Personne ne croit r\u00e9ellement \u00e0 une relation \u00e0 distance\u2026\n\nMalgr\u00e9 des doutes concernant l\u2019avenir de notre relation, l\u2019amour que je vous porte a \u00e9videmment pris le dessus. Et nous voil\u00e0 dans la routine d\u2019octobre, novembre et d\u00e9cembre, sans pouvoir nous voir, mais nous gardons la t\u00eate haute !\n\nEt \u00e0 bon escient, car la lumi\u00e8re au bout du tunnel arrive dans les plus brefs d\u00e9lais : apr\u00e8s le 1er janvier, nous pourrons enfin vivre en pr\u00e9sentiel, si je puis dire, cet amour que j\u2019esp\u00e8re encore r\u00e9ciproque\u2026\n\nBref, ma Jojo, je te souhaite un joyeux No\u00ebl !!\n\nTu es le plus beau cadeau que la vie ait pu m\u2019offrir, mais vraiment. Depuis qu\u2019on s\u2019est rencontr\u00e9s, je suis dans un \u00e9tat que je n\u2019osais m\u00eame pas esp\u00e9rer\u2026\n\nTu es ravissante, tes yeux sont \u00e0 couper le souffle, tes l\u00e8vres sont \u00e0 croquer, ton caract\u00e8re est juste parfait (mais \u00e0 la limite de l\u2019autoritarisme). Tu me fais rire et, chaque soir, je m\u2019endors en pensant \u00e0 me blottir contre toi\u2026\n\nJe t\u2019aime tellement !\n\nJe t\u2019\u00e9cris ce petit message le 29 novembre (je viens de me rappeler que c\u2019est l\u2019anniversaire de mon daron, mdr), donc je ne sais pas encore si je serai l\u00e0 au Nouvel An et \u00e0 ton anniversaire, mais je ferai tout pour venir.\n\nPour terminer ce petit mot interminable, je voulais te remercier pour tout, car tu m\u2019as fait d\u00e9couvrir ce que c\u2019\u00e9tait vraiment d\u2019\u00eatre amoureux. \u2764\ufe0f\n\nJe t\u2019embrasse tr\u00e8s fort, ma Jo, et encore joyeux No\u00ebl !!\n\nMax, sans Tmax"
+  },
 };
 var YEAR = 2026;
 var DEC = 11;
@@ -255,7 +331,7 @@ function previewDay() {
   var m = /^#jour-(\d{1,2})$/.exec(location.hash || '');
   if (!m) return null;
   var n = parseInt(m[1], 10);
-  return n >= 1 && n <= 24 ? n : null;
+  return n >= 1 && n <= 25 ? n : null;
 }
 function isOpen(n) {
   var t = previewDay();
@@ -268,7 +344,7 @@ function todayNumber() {
   var t = previewDay();
   if (t !== null) return t;
   var now = new Date();
-  return (now.getFullYear() === YEAR && now.getMonth() === DEC && now.getDate() <= 24) ? now.getDate() : 0;
+  return (now.getFullYear() === YEAR && now.getMonth() === DEC && now.getDate() <= 25) ? now.getDate() : 0;
 }
 function renderCount() {
   var t = previewDay(), now = new Date(), txt;
@@ -278,7 +354,7 @@ function renderCount() {
     txt = d <= 1 ? 'Premier cadeau demain' : 'Premier cadeau dans ' + d + ' jours';
   } else if (todayNumber() > 0) {
     var left = 25 - todayNumber();
-    txt = left === 1 ? 'Demain, c\'est Noël' : 'Encore ' + left + ' jours avant Noël';
+    txt = left === 0 ? 'Joyeux Noël, Boss Jojo' : (left === 1 ? 'Demain, c\'est Noël' : 'Encore ' + left + ' jours avant Noël');
   } else txt = 'Joyeux Noël, Joséphine';
   $('countText').textContent = txt;
 }
@@ -294,6 +370,13 @@ function renderGrid() {
       (open ? '' : LOCK) + '<span class="num">' + n + '</span></button>';
   }
   $('grid').innerHTML = html;
+
+  var o25 = isOpen(25), c25 = !o25 ? '' : (today === 25 ? 'today' : 'past');
+  var t25 = $('tile25');
+  t25.className = 'tile25 ' + c25;
+  t25.setAttribute('aria-label', o25 ? '25 décembre, ouvrir le cadeau de Noël' : '25 décembre, pas encore ouvert');
+  t25.innerHTML = '<span class="num">25</span><span class="lab">Noël</span>' +
+    '<span aria-hidden="true">🎄</span>' + (o25 ? '' : LOCK);
 }
 
 var toastTimer;
@@ -310,9 +393,17 @@ function fill(n) {
   }
   current = n;
   $('dDate').textContent = n + ' décembre';
-  $('dDay').textContent = 'Jour ' + n;
-  $('dImg').src = c.img || DEFAULT_IMG;
-  $('dImg').alt = c.img ? 'Photo du jour ' + n : 'Plage de la Désirade';
+  $('dDay').textContent = (n === 25 ? 'Noël' : 'Jour ' + n);
+  document.querySelector('.sheet').classList.toggle('longmsg', !!(c.msg && c.msg.length > 600));
+  var list = c.imgs && c.imgs.length ? c.imgs : [c.img || DEFAULT_IMG];
+  var tr = $('dTrack'), dt = $('dDots'), h = '', d = '';
+  for (var i = 0; i < list.length; i++) {
+    h += '<div class="slide"><img src="' + list[i] + '" alt="' +
+         (c.img || c.imgs ? 'Photo ' + (i + 1) + ' du jour ' + n : 'Plage de la Désirade') + '"></div>';
+    d += '<i' + (i === 0 ? ' class="on"' : '') + '></i>';
+  }
+  tr.innerHTML = h; tr.scrollLeft = 0;
+  dt.innerHTML = d; dt.hidden = list.length < 2;
   var msg = $('dMsg');
   if (c.msg) {
     msg.textContent = c.msg; msg.classList.remove('empty');
@@ -324,18 +415,22 @@ function fill(n) {
     $('dSign').textContent = '';
   }
   $('dPrev').hidden = n <= 1;
-  $('dNext').hidden = !(n < 24 && isOpen(n + 1));
+  $('dNext').hidden = !(n < 25 && isOpen(n + 1));
 }
 function openDay(n) { lastFocus = document.activeElement; fill(n); $('overlay').classList.add('open'); $('dClose').focus(); }
 function closeDay() { $('overlay').classList.remove('open'); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
 
-$('grid').addEventListener('click', function (e) {
-  var b = e.target.closest('.tile'); if (!b) return;
+function tapTile(b) {
   var n = parseInt(b.getAttribute('data-n'), 10);
   if (isOpen(n)) { openDay(n); return; }
   b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
   toast('Patience, ce cadeau s\'ouvre le ' + n + ' décembre.');
+}
+$('grid').addEventListener('click', function (e) {
+  var b = e.target.closest('.tile'); if (!b) return;
+  tapTile(b);
 });
+$('tile25').addEventListener('click', function () { tapTile($('tile25')); });
 $('dClose').addEventListener('click', closeDay);
 $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) closeDay(); });
 $('dPrev').addEventListener('click', function () { fill(current - 1); });
@@ -350,8 +445,14 @@ document.addEventListener('keydown', function (e) {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 });
+$('dTrack').addEventListener('scroll', function () {
+  var tr = $('dTrack'), w = tr.clientWidth || 1, i = Math.round(tr.scrollLeft / w);
+  var dots = $('dDots').children;
+  for (var k = 0; k < dots.length; k++) dots[k].className = (k === i ? 'on' : '');
+}, { passive: true });
+
 document.addEventListener('touchmove', function (e) {
-  if (!e.target.closest('.msg')) e.preventDefault();
+  if (!e.target.closest('.msg') && !e.target.closest('.track')) e.preventDefault();
 }, { passive: false });
 
 function refresh() { renderCount(); renderGrid(); }
