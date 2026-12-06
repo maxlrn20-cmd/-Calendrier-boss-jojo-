@@ -188,6 +188,20 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; color: #fff; disp
   box-shadow: 0 1px 3px rgba(0,0,0,0.5); transition: background 0.2s, transform 0.2s; }
 .dots i.on { background: #fff; transform: scale(1.25); }
 .dots[hidden] { display: none; }
+.slide img { cursor: zoom-in; }
+.zoom {
+  position: fixed; inset: 0; z-index: 60; display: none;
+  background: rgba(4, 18, 22, 0.94); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  align-items: center; justify-content: center; padding: 14px; cursor: zoom-out;
+}
+.zoom.open { display: flex; }
+.zoom img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 10px;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.6); }
+.zoom .zclose {
+  position: absolute; top: calc(10px + env(safe-area-inset-top)); right: 12px;
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(0,0,0,0.45); color: #fff; font-size: 19px; line-height: 1; cursor: pointer;
+}
 .card { flex-shrink: 0; padding: 16px 18px; border-radius: 20px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24); display: flex; flex-direction: column; gap: 6px; }
 .card .from { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--or); }
 .card .msg { margin: 0; font-size: 17px; line-height: 1.45; white-space: pre-line; max-height: 46vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -241,6 +255,11 @@ h1 { margin: 0; font-family: var(--display); font-weight: 400; color: #fff; disp
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="zoom" id="zoom" aria-hidden="true">
+  <button type="button" class="zclose" id="zClose" aria-label="Fermer la photo">&times;</button>
+  <img id="zImg" src="" alt="">
+</div>
 
 <div class="overlay" id="overlay">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle" id="sheet">
@@ -301,10 +320,67 @@ var DAYS = {
     from: "Amelia",
     msg: "Joyeux No\u00ebl \u00e0 ma petite Jos\u00e9phine ! M\u00eame si on est loin tu es toujours dans mes pens\u00e9es, en les illuminant \u00e0 chaque fois que je repense aux moments pass\u00e9s \u00e0 l\u2019internat.\n\nFeliz Navidad mi coraz\u00f3n !!"
   },
+  7: {
+    imgs: ["jour07a.jpg", "jour07b.jpg"],
+    from: "Jeanne",
+    msg: "joyeux No\u00ebl ma p\u2019tite jojo \ud83c\udf84\nsache que malgr\u00e9 la distance, tu comptes toujours autant pour moi\nje t\u2019aime fort \u2661\u2661\u2661\n\nBISOUSSS, \u00c0 BIENT\u00d4T (y\u2019a int\u00e9r\u00eat \u263a)"
+  },
+  8: {
+    from: "Nathan",
+    msg: "Coucou Jose, petit mot pour te dire \u00e0 quel point tu me manques, trop trop. J\u2019ai h\u00e2te de te revoir, toi et tes petits crat\u00e8res. Nos petits moments \u00e0 discuter et \u00e0 me la racler sur toi me font me sentir nostalgique.\n\nEn esp\u00e9rant que tout se passe bien pour toi, je t\u2019envoie plein d\u2019amour et de courage.\n\nTon cher et fid\u00e8le ami Nathan"
+  },
+  9: {
+    img: "jour09.jpg",
+    from: "Louise",
+    msg: "Coucou Jos\u00e9phine, \u00e7a y est No\u00ebl arriiiiiive !!!! J\u2019esp\u00e8re que tu as h\u00e2te !!! Je te souhaite un joyeux calendrier de l\u2019avent pour commencer ! \ud83c\udf84\ud83c\udf84\ud83c\udf84"
+  },
+  10: {
+    img: "jour10.jpg",
+    from: "Noah",
+    msg: "Coucouuuu Jos\u00e9phine, aujourd\u2019hui c\u2019est mon jour \ud83e\udd17 (le meilleur \ud83d\ude1c). J\u2019\u00e9conomise toujours pour venir te voir en Turquie, promis ma star \ud83e\udd70, pour qu\u2019on puisse manger des tiramisus et des pancakes \ud83d\ude0b et que tu me fasses visiter \ud83d\ude1a\n\nTu me manques trop mbb d\u2019amour \ud83e\udd79 porte-toi bien mv \ud83d\ude1d bisous mon loup \ud83e\udd17"
+  },
+  11: {
+    img: "jour11.jpg",
+    from: "Romain",
+    msg: "Coucou Jojo Mourinho, j\u2019esp\u00e8re que \u00e7a va au max du max et que tu profites de ce magnifique mois de d\u00e9cembre dans le froid glacial (je suis en Guadeloupe perso donc j\u2019me regalouz \ud83e\udd17).\n\nSois encore patiente un tout petit peu, t\u2019es bient\u00f4t majeure la 09 !!\n\nJ\u2019te fais de gros bisous jojo et \u00e0 bient\u00f4t \ud83e\udef6\ud83e\udef6"
+  },
+  12: {
+    img: "jour12.jpg",
+    from: "Mathias",
+    msg: "Coucou djo, alors aujourd\u2019hui c\u2019est mon jour, donc je voulais dire que tu me manques beaucoup et que j\u2019ai h\u00e2te qu\u2019on se retrouve au nouvel an (je pourrai enfin t\u2019emb\u00eater)"
+  },
+  13: {
+    from: "Andrea",
+    msg: "La Guadeloupe a perdu de sa joie de vivre sans toi ma Jojo ! J\u2019esp\u00e8re que tu profites \u00e0 fond de cette nouvelle aventure.\n\nTu me manques, je t\u2019aime fort et vivement qu\u2019on se revoie \u2764\ufe0f"
+  },
+  14: {
+    from: "Sana\u00eb",
+    msg: "Joyeux anniversaire ma Jojo \u2764\ufe0f\ud83e\udd73\ud83d\udc95\n\nJe te souhaite tout plein de belles choses, beaucoup de bonheur, d\u2019amour et surtout une ann\u00e9e remplie de beaux moments. Je veux que tu profites pleinement de cette nouvelle ann\u00e9e qui commence, que tu sois heureuse et que tout aille bien pour toi.\n\nJe suis vraiment heureuse que nos chemins se soient crois\u00e9s, \u00e7a a \u00e9t\u00e9 une tr\u00e8s belle rencontre. Je t\u2019aime beaucoup et j\u2019esp\u00e8re que cette journ\u00e9e sera aussi belle que toi. Profite \u00e0 fond, tu le m\u00e9rites ! \u2764\ufe0f (enfin 18 ans \ud83d\ude1b\ud83d\ude1b\ud83d\ude1b)"
+  },
   15: {
     img: "jour15.jpg",
     from: "Naomi",
     msg: "Bientôt Noël mon bb d’amour que j’aime 🥰 (et notre anniversaire au passage 🥹). J’espère que tu as été sage cette année (pas sûr de ça mais bon), et que le papa Noël va bien te gâter 🥰 gros mon sucre d’orge préféré, je t’aime d’amour ❤️🎄"
+  },
+  16: {
+    img: "jour16.jpg",
+    from: "Ana\u00eb",
+    msg: "Coucou ma petite Jo ! J\u2019esp\u00e8re que tu vas bien \ud83e\udd70\n\nJoyeux anniversaire gros kaka ! T\u2019es enfin majeure c\u2019est dingue\u2026 Je te souhaite vraiment plein de bonheur, de belles choses et surtout que tout ce que tu souhaites se r\u00e9alise.\n\nFais belek \u00e0 plus faire de b\u00eatises sinon c\u2019est la prison maintenant (laj\u00f2l).\n\nMais bref, je te fais des gros bisous, et h\u00e2te de te voir (en Turquie shallah)"
+  },
+  17: {
+    img: "jour17.jpg",
+    from: "No\u00efelie",
+    msg: "Merry Christmas Josephine !!\n\nJe pense que tu ne t\u2019attendais pas \u00e0 ce que je fasse partie du calendrier ahah ! On n\u2019a pas pass\u00e9 beaucoup de temps ensemble (ce qui est vraiment dommage), car tu es tellement une belle personne. Tu redonnes le sourire et tu es toujours \u00e0 l\u2019\u00e9coute. Mais surtout, ta plus grande qualit\u00e9 serait que tu es empathique.\n\nJ\u2019esp\u00e8re que ta vie en Turquie se passe comme tu le souhaites et qu\u2019Ad\u00e8le ne t\u2019emb\u00eate pas trop haha.\n\nNe change pas, Jojo !\n\nXoxo \ud83d\udc8b"
+  },
+  18: {
+    imgs: ["jour18a.jpg", "jour18b.jpg"],
+    from: "Ma\u00efly",
+    msg: "Coucou jo !!\n\nComme c\u2019est mon tour, je vais en profiter.\n\n\u00c7a fait d\u00e9j\u00e0 7 ans qu\u2019on se supporte et j\u2019esp\u00e8re que \u00e7a durera encore longtemps !!\n\nMalgr\u00e9 la distance qui peut y avoir entre nous, sache que tu me manques et que tu restes et resteras une personne tr\u00e8s importante dans ma vie !!\n\nPs : sorry pour les photos que j\u2019ai envoy\u00e9es, faut qu\u2019on les renouvelle !!!\n\nBisous \ud83d\udc97"
+  },
+  23: {
+    imgs: ["jour23a.jpg", "jour23b.jpg", "jour23c.jpg"],
+    from: "Eryna",
+    msg: "(De la part de Max : elle a pas trop compris le concept, mais c\u2019est l\u2019intention qui compte mdrr)\n\nJoyeux anniversaire ma Jos\u00e9phine ! \u2764\ufe0f\n\nJe suis tellement contente que nos chemins se soient crois\u00e9s depuis la troisi\u00e8me. Je garderai toujours de merveilleux souvenirs de notre voyage Erasmus, de tous ces moments o\u00f9 l\u2019on a pu rire, danser et profiter ensemble. Ce sont des souvenirs qui resteront grav\u00e9s dans mon c\u0153ur.\n\nM\u00eame si aujourd\u2019hui la distance nous s\u00e9pare et que nos chemins nous emm\u00e8nent chacune de notre c\u00f4t\u00e9, sache que tu es une personne que j\u2019appr\u00e9cie \u00e9norm\u00e9ment et que je porterai toujours cette amiti\u00e9 dans mon c\u0153ur. J\u2019esp\u00e8re sinc\u00e8rement qu\u2019on gardera contact et qu\u2019on aura encore plein de beaux moments \u00e0 partager.\n\nM\u00eame si j\u2019ai du mal \u00e0 dire ce que je ressens, j\u2019esp\u00e8re que tu sais que je t\u2019aime.\n\nJe te souhaite tout le bonheur du monde, tu le m\u00e9rites. Profite de ta journ\u00e9e, je t\u2019embrasse fort ! \u2764\ufe0f"
   },
   24: {
     img: "jour24.jpg",
@@ -435,7 +511,25 @@ $('dClose').addEventListener('click', closeDay);
 $('overlay').addEventListener('click', function (e) { if (e.target === $('overlay')) closeDay(); });
 $('dPrev').addEventListener('click', function () { fill(current - 1); });
 $('dNext').addEventListener('click', function () { fill(current + 1); });
+var zx = 0, zy = 0;
+$('dTrack').addEventListener('touchstart', function (e) {
+  if (e.touches[0]) { zx = e.touches[0].clientX; zy = e.touches[0].clientY; }
+}, { passive: true });
+$('dTrack').addEventListener('click', function (e) {
+  var img = e.target.closest('img'); if (!img) return;
+  $('zImg').src = img.src; $('zImg').alt = img.alt;
+  $('zoom').classList.add('open'); $('zoom').setAttribute('aria-hidden', 'false');
+});
+function closeZoom() {
+  $('zoom').classList.remove('open'); $('zoom').setAttribute('aria-hidden', 'true'); $('zImg').src = '';
+}
+$('zoom').addEventListener('click', closeZoom);
+
 document.addEventListener('keydown', function (e) {
+  if ($('zoom').classList.contains('open')) {
+    if (e.key === 'Escape') { closeZoom(); e.stopPropagation(); }
+    return;
+  }
   if (!$('overlay').classList.contains('open')) return;
   if (e.key === 'Escape') { closeDay(); return; }
   if (e.key === 'Tab') {
@@ -452,7 +546,7 @@ $('dTrack').addEventListener('scroll', function () {
 }, { passive: true });
 
 document.addEventListener('touchmove', function (e) {
-  if (!e.target.closest('.msg') && !e.target.closest('.track')) e.preventDefault();
+  if (!e.target.closest('.msg') && !e.target.closest('.track') && !e.target.closest('.zoom')) e.preventDefault();
 }, { passive: false });
 
 function refresh() { renderCount(); renderGrid(); }
